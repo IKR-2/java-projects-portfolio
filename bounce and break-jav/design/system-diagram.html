@@ -1,0 +1,255 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bubble Break | System diagram</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #edf6f6; color: #14333b; font: 1rem/1.55 system-ui, sans-serif; }
+  main { max-width: 76rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+  h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.1; }
+  h2 { font-size: 1.3rem; margin: 0 0 .25rem; }
+  h3 { font-size: 1rem; margin: 0; }
+  p { margin: .35rem 0; }
+  a { color: #075a70; }
+  code { overflow-wrap: anywhere; font-size: .94em; }
+  .diagram { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 1rem; margin: 1.5rem 0; }
+  .column, .notes { background: white; border: 1px solid #abc4ca; border-radius: .8rem; padding: 1rem; }
+  .contract { border: 2px solid #147086; }
+  .package { color: #47616a; font-size: .9rem; }
+  .card { border-top: 1px solid #c9dcdf; padding-top: .75rem; margin-top: .75rem; }
+  .relation { background: #e0f1f3; border-radius: .4rem; padding: .55rem .7rem; margin: .75rem 0; }
+  dl { margin: 0; }
+  dt { font-weight: 700; margin-top: .75rem; }
+  dd { margin: .2rem 0 0; }
+  ul { margin: .45rem 0; padding-left: 1.35rem; }
+  li + li { margin-top: .35rem; }
+  .observer { background: white; border: 1px solid #abc4ca; border-radius: .8rem; padding: 1rem; margin: 0 0 1.5rem; }
+  .observer-flow { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 1rem; align-items: center; margin-top: .75rem; }
+  .observer-box { border: 2px solid #147086; border-radius: .6rem; padding: .75rem; text-align: center; }
+  .observer-arrows { display: grid; gap: .75rem; }
+  .arrow { background: #e0f1f3; border-radius: .4rem; padding: .55rem .7rem; text-align: center; }
+  .arrow strong { display: block; font-size: 1.15rem; }
+  .observer-update { grid-column: 3; border-style: dashed; }
+  .interaction { background: white; border: 1px solid #abc4ca; border-radius: .8rem; padding: 1rem; margin: 0 0 1.5rem; }
+  .chain { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; margin: .75rem 0; align-items: stretch; }
+  .chain .step { position: relative; border: 2px solid #147086; border-radius: .6rem; padding: .6rem; font-size: .92rem; }
+  .chain .step + .step::before { content: "\2192"; position: absolute; left: -.85rem; top: 50%; transform: translateY(-50%); font-weight: 700; color: #147086; background: white; }
+  .chain .step.back { border-style: dashed; }
+  .chain .num { display: block; font-weight: 700; margin-bottom: .2rem; }
+  ol { margin: .45rem 0; padding-left: 1.5rem; }
+  ol li + li { margin-top: .35rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: .75rem; font-size: .92rem; }
+  th, td { text-align: left; vertical-align: top; border-top: 1px solid #c9dcdf; padding: .45rem .5rem; }
+  th { background: #e0f1f3; border-top: 0; }
+  footer { margin-top: 1rem; }
+  @media (max-width: 55rem) {
+    .diagram { grid-template-columns: 1fr; }
+    .observer-flow { grid-template-columns: 1fr; }
+    .observer-update { grid-column: 1; }
+    .chain { grid-template-columns: 1fr; }
+    .chain .step + .step::before { content: "\2193"; left: 50%; top: -.8rem; transform: translateX(-50%); }
+    table { display: block; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Bubble Break</h1>
+    <p>Proposed model and view class diagram</p>
+  </header>
+
+  <div class="diagram" aria-label="Model classes, shared interface, and view classes">
+    <section class="column" aria-labelledby="model">
+      <h2 id="model">Model classes</h2>
+      <p class="package"><code>edu.uw.tcss.model</code></p>
+      <p class="relation"><code>BubbleBreakModel</code> implements <a href="#contract"><code>BubbleBreakGame</code></a>.</p>
+
+      <div class="card">
+        <h3><code>BubbleBreakModel</code></h3>
+        <p>Owns one <code>Ball</code>, one <code>Paddle</code> and the <code>Brick</code> grid.
+          Manages phase, lives, score, collisions and the 800 × 600 field.</p>
+      </div>
+      <div class="card">
+        <h3><code>Ball</code></h3>
+        <p>Tracks position, radius and velocity. The model launches it upward from the paddle,
+          reflects it on impact and increases its speed by 10% every two bricks up to a cap.</p>
+      </div>
+      <div class="card">
+        <h3><code>Paddle</code></h3>
+        <p>Tracks the 100 × 15 paddle and moves it 7 pixels per frame, clamped to the field.
+          The contact position determines the ball’s rebound angle.</p>
+        <ul>
+          <li><strong>Size:</strong> 100 pixels wide and 15 pixels tall.</li>
+          <li><strong>Direction:</strong> each frame the model gives it −1 (left), 0 (stationary)
+            or +1 (right). The new x is the old x plus direction × 7 pixels, so it moves 7 pixels per
+            frame while an arrow is held and does not move when the direction is 0.</li>
+          <li><strong>Boundaries:</strong> the playfield is 800 × 600. The x position is kept between
+            0 and 700 (800 − 100), so the paddle stops at the left and right walls and never leaves
+            the field.</li>
+          <li><strong>Vertical position:</strong> fixed near the bottom of the field. The paddle only
+            moves horizontally. The exact y value is still open (the wireframes draw it at y = 560).</li>
+          <li><strong>Who moves it:</strong> only <code>BubbleBreakModel</code> changes the paddle. The
+            view never moves it; it only draws the paddle from the snapshot.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><code>Brick</code></h3>
+        <p>Stores bounds, row and intact status for one of the 96 stationary targets.
+          Each destroyed brick counts individually, including on a two-brick hit in one frame.</p>
+      </div>
+    </section>
+
+    <section class="column contract" aria-labelledby="contract">
+      <h2 id="contract">Interface <code>BubbleBreakGame</code></h2>
+      <p class="package"><code>edu.uw.tcss.model</code> · Swing-free contract</p>
+      <dl>
+        <dt><code>pressAnyKey() → void</code></dt>
+        <dd>Starts play from Ready, launches the reset ball after a lost life, or resets and starts
+          a new game from either end screen. During play this has no effect.</dd>
+
+        <dt><code>advanceFrame(direction) → void</code></dt>
+        <dd>Takes a direction of −1 (left), 0 (still), or +1 (right). Advances the paddle and ball
+          one simulation frame during play. Between lives it moves the paddle with the ball
+          attached. Ready and end screens stay frozen.</dd>
+
+        <dt><code>snapshot() → Snapshot</code></dt>
+        <dd>Returns the current immutable rendering data. Coordinates are in field pixels
+          from the top-left, with x increasing rightward and y downward.</dd>
+      </dl>
+
+      <div class="card">
+        <h3>Snapshot data</h3>
+        <ul>
+          <li><code>phase</code> · Ready, Playing, Life Lost, Game Over, or Winner</li>
+          <li><code>fieldWidth</code>, <code>fieldHeight</code>, <code>score</code>, <code>livesRemaining</code></li>
+          <li><code>paddle</code> · x, y, width, height</li>
+          <li><code>ball</code> · center x, center y, radius, or absent on Game Over</li>
+          <li><code>bricks</code> · immutable list of intact brick bounds and row indices (0–7)</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="column" aria-labelledby="view">
+      <h2 id="view">View classes</h2>
+      <p class="package"><code>edu.uw.tcss.view</code></p>
+      <p class="relation"><code>GameKeyListener</code> and <code>GameTimerListener</code> call
+        <a href="#contract"><code>BubbleBreakGame</code></a>.</p>
+
+      <div class="card">
+        <h3><code>GameWindow</code></h3>
+        <p>Receives the interface and owns a <code>GamePanel</code>. Creates one
+          <code>GameKeyListener</code> and one <code>GameTimerListener</code>, connects them to the
+          window and the Swing timer, and registers the panel as an observer of the model. It
+          holds no listener logic of its own.</p>
+      </div>
+      <div class="card">
+        <h3><code>GameKeyListener</code></h3>
+        <p>A separate class in <code>edu.uw.tcss.view</code>. Detects key presses and releases.
+          Tracks which arrow is held and keeps the current direction (−1 left, 0 still, +1 right).
+          Forwards any key press to the model through <code>pressAnyKey()</code>.</p>
+      </div>
+      <div class="card">
+        <h3><code>GameTimerListener</code></h3>
+        <p>A separate class in <code>edu.uw.tcss.view</code>. Runs on every tick of the Swing timer.
+          Reads the current direction from <code>GameKeyListener</code> and sends it to the model
+          through <code>advanceFrame(direction)</code>.</p>
+      </div>
+      <div class="card">
+        <h3><code>GamePanel</code></h3>
+        <p>Paints the fixed playfield, paddle, blue ball, intact bricks and score and lives HUD
+          from the snapshot. Uses the phase to draw the start prompt, relaunch prompt,
+          <strong>GAME OVER</strong> or <strong>WINNER</strong> as applicable.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="interaction" aria-labelledby="interaction">
+    <h2 id="interaction">How the model and view interact</h2>
+    <p>One keyboard input travels through the view, across the <code>BubbleBreakGame</code>
+      interface into the model, and comes back as a snapshot that repaints the screen.</p>
+    <div class="chain">
+      <div class="step"><span class="num">1. Detect input</span><code>GameKeyListener</code> detects the arrow key and keeps the direction (−1, 0 or +1).</div>
+      <div class="step"><span class="num">2. Send direction</span>On each timer tick <code>GameTimerListener</code> sends the direction through <code>BubbleBreakGame.advanceFrame(direction)</code>.</div>
+      <div class="step"><span class="num">3. Model updates</span><code>BubbleBreakModel</code> moves the <code>Paddle</code> and updates the ball, bricks, lives, score and phase.</div>
+      <div class="step back"><span class="num">4. Snapshot sent back</span>The model notifies its observers with the updated <code>snapshot()</code>.</div>
+      <div class="step back"><span class="num">5. View repaints</span><code>GamePanel</code> receives the snapshot and repaints the screen.</div>
+    </div>
+    <ol>
+      <li>The listeners detect keyboard input. They live in the view, so Swing stays out of the model.</li>
+      <li>The direction crosses to the model only through <code>BubbleBreakGame</code>. The view never touches
+        <code>Paddle</code>, <code>Ball</code> or <code>Brick</code> directly.</li>
+      <li>The model updates the <code>Paddle</code> and the game state. Any key press also reaches the model
+        through <code>pressAnyKey()</code>.</li>
+      <li>The updated snapshot goes back to the view, which repaints. Dashed boxes show the return trip.</li>
+    </ol>
+  </section>
+
+  <section class="observer" aria-labelledby="observer">
+    <h2 id="observer">Observer pattern: how the view stays current</h2>
+    <p>The model is the subject and the view is its observer. The model never references Swing;
+      it only tells whoever is listening that something changed.</p>
+    <table>
+      <thead>
+        <tr><th>Role</th><th>Swing example (<code>JButton</code>)</th><th>Bubble Break</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Subject</td><td><code>JButton</code></td><td><code>BubbleBreakModel</code></td></tr>
+        <tr><td>Observer interface</td><td><code>ActionListener</code></td><td><code>PropertyChangeListener</code>, implemented by <code>GamePanel</code></td></tr>
+        <tr><td>Update method</td><td><code>actionPerformed(ActionEvent)</code></td><td><code>propertyChange(PropertyChangeEvent)</code>, which receives the new snapshot and repaints</td></tr>
+        <tr><td>Register</td><td><code>addActionListener</code></td><td><code>addPropertyChangeListener</code>, called once at start-up</td></tr>
+        <tr><td>Unregister</td><td><code>removeActionListener</code></td><td><code>removePropertyChangeListener</code>, called if the panel goes away</td></tr>
+        <tr><td>Notify</td><td><code>fireActionPerformed</code> (inside <code>JButton</code>)</td><td><code>firePropertyChange</code>, called by the model after every change, with the new snapshot</td></tr>
+      </tbody>
+    </table>
+    <p>The register, unregister and notify operations are shown here to explain the pattern. They
+      are not yet in the <code>BubbleBreakGame</code> contract above, so adding them is an interface
+      change that needs a change request.</p>
+    <div class="observer-flow">
+      <div class="observer-box">
+        <h3>Model</h3>
+        <p class="package"><code>BubbleBreakModel</code> · <code>edu.uw.tcss.model</code></p>
+        <p>Keeps the list of listeners.</p>
+      </div>
+      <div class="observer-arrows">
+        <div class="arrow"><strong>&larr;</strong>1. The view listens: it registers with the model once, at start-up.</div>
+        <div class="arrow"><strong>&rarr;</strong>2. The model tells the view whenever something changes: paddle or ball moves, a brick breaks, score, lives or phase changes.</div>
+      </div>
+      <div class="observer-box">
+        <h3>View</h3>
+        <p class="package"><code>GamePanel</code> · <code>edu.uw.tcss.view</code></p>
+        <p>Listens to the model.</p>
+      </div>
+      <div class="observer-box observer-update">
+        <h3>3. The view updates the screen</h3>
+        <p>On each notification it reads the new <code>snapshot()</code> and repaints the playfield, paddle, ball, bricks and HUD.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes" aria-labelledby="flow">
+    <h2 id="flow">Screen transitions</h2>
+    <ul>
+      <li>Ready → Playing on any key. A fresh game starts with three lives, zero score and all 96 bricks.</li>
+      <li>Playing → Life Lost when the ball reaches the bottom with lives remaining. Keep the score,
+        brick layout and speed progress. Reset the ball onto the paddle and wait for any key.</li>
+      <li>Playing → Game Over at zero lives. Playing → Winner when the last brick breaks.
+        Any key on either end screen starts a fresh game and resets the ball speed.</li>
+    </ul>
+    <h3>Requirements to resolve</h3>
+    <p>Scoring starts at 50 points per brick and a 1.0 multiplier. The team decisions list a
+      +0.1 increase every four bricks, while Open Question 9 lists every two. The model owns that
+      interval. The initial ball speed, launch angle and numeric speed cap also remain open.</p>
+    <p>The rendering design follows Open Question 10 for the white field and eight row colors.
+      The wireframes guide the screen layout and prompts.</p>
+  </section>
+
+  <footer>
+    <a href="requirements.md">Requirements</a> ·
+    <a href="wireframes/bubble-break-wireframes.html">Wireframes</a>
+  </footer>
+</main>
+</body>
+</html>

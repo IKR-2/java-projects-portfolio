@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bubble Break Wireframes</title>
+<style>
+/* Bubble Break wireframes: five 800 x 600 screens, linked by clicking the dashed blue buttons.
+   Dark tags name the Core item (C1-C5) each part belongs to. White "Not Core" tags mark other parts. */
+html, body { margin: 0; background: #e6f4f5; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #06303a; }
+body { padding: 16px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; max-width: 800px; margin: 0 auto 12px; font-size: 14px; }
+nav a { color: #06303a; padding: 6px 10px; border: 1px solid #06303a; border-radius: 6px; text-decoration: none; background: #fff; }
+nav a:hover { background: #cfeff1; }
+.screen { display: none; position: relative; width: 800px; height: 600px; box-sizing: border-box; overflow: hidden; margin: 0 auto;
+  background: linear-gradient(180deg, #b9f1ef 0%, #6fd6d8 55%, #27b3bd 100%); }
+.screen:target { display: block; }
+body:not(:has(:target)) #start { display: block; }
+svg.bg { position: absolute; left: 0; top: 0; }
+.hud { position: absolute; left: 30px; top: 14px; right: 30px; height: 30px; display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 700; }
+.lives { display: flex; align-items: center; gap: 8px; }
+.life { width: 16px; height: 16px; box-sizing: border-box; border-radius: 8px; background: #1cb0ff; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #06303a; }
+.life.lost { background: none; border: 2px dashed #06303a; box-shadow: none; }
+.bricks { position: absolute; left: 30px; top: 70px; display: flex; flex-direction: column; gap: 4px; }
+.row { display: flex; gap: 4px; }
+.brick { width: 58px; height: 20px; box-sizing: border-box; border-radius: 5px; border: 2px solid #06303a; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4); }
+.brick.gone { visibility: hidden; }
+.ball { position: absolute; width: 18px; height: 18px; box-sizing: border-box; border-radius: 9px; background: #1cb0ff; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #06303a; }
+.paddle { position: absolute; top: 560px; width: 100px; height: 15px; box-sizing: border-box; border-radius: 4px; background: #06303a; border: 2px solid #fff; }
+.field-clear { position: absolute; left: 30px; top: 70px; width: 740px; height: 188px; box-sizing: border-box; border: 2px dashed #06303a; border-radius: 6px; }
+.tag { position: absolute; background: #06303a; color: #fff; font-size: 12px; line-height: 20px; padding: 0 9px; border-radius: 10px; white-space: nowrap; }
+.nc { position: absolute; background: #fff; color: #06303a; border: 1px solid #06303a; font-size: 12px; line-height: 18px; padding: 0 9px; border-radius: 10px; white-space: nowrap; }
+.ln { position: absolute; background: #06303a; }
+.go { position: absolute; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 8px;
+  background: #0d5c8c; color: #fff; font-size: 14px; font-weight: 600; border: 2px dashed #fff; text-decoration: none; }
+.go:hover { background: #094a70; }
+.panel { position: absolute; left: 190px; top: 305px; width: 420px; height: 180px; box-sizing: border-box; border: 2px solid #06303a; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.panel .go { position: static; }
+.panel h1 { margin: 0; font-size: 40px; font-weight: 800; }
+.panel h2 { margin: 0; font-size: 44px; font-weight: 800; letter-spacing: 1px; }
+.panel p { margin: 0; font-size: 15px; }
+</style>
+</head>
+<body>
+
+<nav aria-label="Screens">
+<a href="#start">1 Start</a>
+<a href="#play">2 Playing</a>
+<a href="#lifelost">3 Life lost</a>
+<a href="#gameover">4 Game over</a>
+<a href="#winner">5 Winner</a>
+</nav>
+
+<!-- 1. Start screen -->
+<section class="screen" id="start" aria-label="Start screen">
+<svg class="bg" aria-hidden="true" width="800" height="600" viewBox="0 0 800 600"><use href="#backdrop"/></svg>
+<div class="hud"><span>Score 0</span><span class="lives">Lives <span class="life"></span><span class="life"></span><span class="life"></span></span></div>
+<div class="bricks" data-gone=""></div>
+<div class="ball" style="left:392px;top:542px"></div>
+<div class="paddle" style="left:350px"></div>
+<div class="panel">
+<h1>Bubble Break</h1>
+<p>Left and right arrow keys move the paddle</p>
+<a class="go" href="#play">Press any key to start &rarr; Playing</a>
+</div>
+<div class="ln" style="left:60px;top:258px;width:2px;height:12px"></div>
+<div class="tag" style="left:40px;top:270px"><b>C3</b> Grid of targets: 12 x 8 bricks</div>
+<div class="tag" style="right:30px;top:48px"><b>C4</b> Lives: start with 3</div>
+<div class="nc" style="left:30px;top:49px"><b>Not Core</b> Score</div>
+<div class="ln" style="left:400px;top:485px;width:2px;height:12px"></div>
+<div class="nc" style="left:290px;top:497px"><b>Not Core</b> Any-key start (Controls)</div>
+<div class="ln" style="left:245px;top:567px;width:105px;height:2px"></div>
+<div class="tag" style="left:30px;top:558px"><b>C1</b> Paddle: moves left and right</div>
+<div class="ln" style="left:410px;top:550px;width:98px;height:2px"></div>
+<div class="tag" style="left:508px;top:540px"><b>C2</b> Ball waits on the paddle</div>
+</section>
+
+<!-- 2. Playing -->
+<section class="screen" id="play" aria-label="Playing">
+<svg class="bg" aria-hidden="true" width="800" height="600" viewBox="0 0 800 600"><use href="#backdrop"/></svg>
+<div class="hud"><span>Score 450</span><span class="lives">Lives <span class="life"></span><span class="life"></span><span class="life"></span></span></div>
+<div class="bricks" data-gone="7,3 7,4 7,5 7,6 6,4 6,5 5,5"></div>
+<div class="ball" style="left:500px;top:400px"></div>
+<div class="paddle" style="left:420px"></div>
+<div class="ln" style="left:60px;top:258px;width:2px;height:12px"></div>
+<div class="tag" style="left:40px;top:270px"><b>C3</b> Grid of targets: a hit brick disappears</div>
+<div class="ln" style="left:518px;top:408px;width:56px;height:2px"></div>
+<div class="tag" style="left:574px;top:399px"><b>C2</b> Ball bounces and stays in the field</div>
+<div class="ln" style="left:522px;top:567px;width:56px;height:2px"></div>
+<div class="tag" style="left:578px;top:558px"><b>C1</b> Paddle: moves left and right</div>
+<div class="tag" style="right:30px;top:48px"><b>C4</b> Lives shown here</div>
+<div class="nc" style="left:30px;top:49px"><b>Not Core</b> Score</div>
+<a class="go" href="#lifelost" style="left:60px;top:330px">Ball reaches bottom &rarr; Life lost</a>
+<a class="go" href="#winner" style="left:60px;top:390px">Last brick breaks &rarr; Winner</a>
+</section>
+
+<!-- 3. Life lost -->
+<section class="screen" id="lifelost" aria-label="Life lost">
+<svg class="bg" aria-hidden="true" width="800" height="600" viewBox="0 0 800 600"><use href="#backdrop"/></svg>
+<div class="hud"><span>Score 450</span><span class="lives">Lives <span class="life"></span><span class="life"></span><span class="life lost"></span></span></div>
+<div class="bricks" data-gone="7,3 7,4 7,5 7,6 6,4 6,5 5,5"></div>
+<div class="ball" style="left:442px;top:542px"></div>
+<div class="paddle" style="left:400px"></div>
+<div class="ln" style="left:60px;top:258px;width:2px;height:12px"></div>
+<div class="tag" style="left:40px;top:270px"><b>C3</b> Bricks already broken stay gone</div>
+<div class="tag" style="right:30px;top:48px"><b>C4</b> One life lost: 2 lives left</div>
+<div class="nc" style="left:30px;top:49px"><b>Not Core</b> Score</div>
+<div class="ln" style="left:260px;top:550px;width:182px;height:2px"></div>
+<div class="tag" style="left:30px;top:540px"><b>C2</b> Ball resets on the paddle</div>
+<div class="ln" style="left:502px;top:567px;width:56px;height:2px"></div>
+<div class="tag" style="left:558px;top:558px"><b>C1</b> Paddle: moves left and right</div>
+<a class="go" href="#play" style="left:240px;top:360px">Press any key to launch &rarr; Playing</a>
+<a class="go" href="#gameover" style="left:240px;top:420px">If that was the last life &rarr; Game over</a>
+</section>
+
+<!-- 4. Game over -->
+<section class="screen" id="gameover" aria-label="Game over">
+<svg class="bg" aria-hidden="true" width="800" height="600" viewBox="0 0 800 600"><use href="#backdrop"/></svg>
+<div class="hud"><span>Score 1,100</span><span class="lives">Lives <span class="life lost"></span><span class="life lost"></span><span class="life lost"></span></span></div>
+<div class="bricks" data-gone="5,* 6,* 7,* 4,2 4,3 4,4 4,7 4,8"></div>
+<div class="paddle" style="left:350px"></div>
+<div class="panel">
+<h2>GAME OVER</h2>
+<a class="go" href="#play">Press any key to restart &rarr; Playing</a>
+</div>
+<div class="ln" style="left:60px;top:258px;width:2px;height:12px"></div>
+<div class="tag" style="left:40px;top:270px"><b>C3</b> Bricks left over were not cleared</div>
+<div class="tag" style="right:30px;top:48px"><b>C4</b> Lives: all three lost</div>
+<div class="nc" style="left:30px;top:49px"><b>Not Core</b> Score</div>
+<div class="ln" style="left:400px;top:485px;width:2px;height:12px"></div>
+<div class="tag" style="left:305px;top:497px"><b>C4</b> GAME OVER message</div>
+<div class="ln" style="left:456px;top:567px;width:56px;height:2px"></div>
+<div class="tag" style="left:512px;top:558px"><b>C1</b> Paddle: moves left and right</div>
+</section>
+
+<!-- 5. Winner -->
+<section class="screen" id="winner" aria-label="Winner">
+<svg class="bg" aria-hidden="true" width="800" height="600" viewBox="0 0 800 600"><use href="#backdrop"/></svg>
+<div class="hud"><span>Score 4,800</span><span class="lives">Lives <span class="life"></span><span class="life"></span><span class="life lost"></span></span></div>
+<div class="field-clear"></div>
+<div class="ball" style="left:300px;top:380px"></div>
+<div class="paddle" style="left:260px"></div>
+<div class="panel">
+<h2>WINNER</h2>
+<a class="go" href="#play">Press any key to restart &rarr; Playing</a>
+</div>
+<div class="ln" style="left:60px;top:258px;width:2px;height:12px"></div>
+<div class="tag" style="left:40px;top:270px"><b>C3</b> Grid is empty: every brick is gone</div>
+<div class="tag" style="right:30px;top:48px"><b>C4</b> Lives left stay shown</div>
+<div class="nc" style="left:30px;top:49px"><b>Not Core</b> Score</div>
+<div class="ln" style="left:400px;top:485px;width:2px;height:12px"></div>
+<div class="tag" style="left:290px;top:497px"><b>C5</b> Field clear: WINNER message</div>
+<div class="ln" style="left:318px;top:388px;width:56px;height:2px"></div>
+<div class="tag" style="left:374px;top:379px"><b>C2</b> Ball</div>
+<div class="ln" style="left:362px;top:567px;width:56px;height:2px"></div>
+<div class="tag" style="left:418px;top:558px"><b>C1</b> Paddle: moves left and right</div>
+</section>
+
+<!-- Shared underwater backdrop: sand, seaweed and coral -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<g id="backdrop">
+<path d="M0 588 Q200 572 400 584 T800 578 L800 600 L0 600 Z" fill="#f0e2b0" opacity="0.8"/>
+<g fill="none" stroke-linecap="round" stroke-width="9" opacity="0.65">
+<path d="M34 592 C14 545 54 515 34 465 C20 430 48 405 38 365" stroke="#1f9d7a"/>
+<path d="M62 592 C82 550 48 520 66 480 C78 450 60 430 70 400" stroke="#2fb58c"/>
+<path d="M738 592 C718 548 758 518 738 470 C724 436 752 410 742 372" stroke="#1f9d7a"/>
+<path d="M766 592 C786 552 752 524 770 484 C782 456 764 436 774 408" stroke="#2fb58c"/>
+</g>
+<g fill="none" stroke-linecap="round" stroke-width="11" stroke="#ff7f6b" opacity="0.7">
+<path d="M118 592 L118 530 M118 556 L96 524 M118 544 L142 514"/>
+<path d="M672 592 L672 528 M672 558 L650 526 M672 546 L696 516"/>
+</g>
+</g>
+</defs>
+</svg>
+
+<script>
+// Draws the 12 x 8 brick grid. Rows are pink, pink, purple, purple, blue, blue, yellow, yellow.
+// data-gone lists broken bricks as "row,col" pairs; "5,*" breaks a whole row.
+(function () {
+  var colors = ['#FF6FAE', '#FF6FAE', '#9B6BF2', '#9B6BF2', '#3B5BDB', '#3B5BDB', '#FFD23F', '#FFD23F'];
+  document.querySelectorAll('.bricks').forEach(function (grid) {
+    var gone = (grid.getAttribute('data-gone') || '').split(' ').filter(Boolean);
+    colors.forEach(function (color, r) {
+      var row = document.createElement('div');
+      row.className = 'row';
+      for (var c = 0; c < 12; c++) {
+        var b = document.createElement('div');
+        b.className = 'brick';
+        b.style.background = color;
+        if (gone.indexOf(r + ',' + c) >= 0 || gone.indexOf(r + ',*') >= 0) { b.className += ' gone'; }
+        row.appendChild(b);
+      }
+      grid.appendChild(row);
+    });
+  });
+})();
+</script>
+</body>
+</html>
